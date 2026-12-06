@@ -1,69 +1,36 @@
-/**
- * The Workshop's Presets panel: browse the community preset catalog and drive
- * the host library (install into `$DSH_HOME/agent-presets/<id>` and declare it
- * to the agent-preset registry, disable, uninstall), with the composition
- * profile shown before anything executable is declared.
- *
- * The panel owns no catalog fetch: the Workshop card already fetches
- * `manifest/presets.json` and passes the records down, so one store section
- * makes one catalog request. Preset state comes from the preset-center host
- * routes, which derive it from disk and the live declarations on every read.
- * @module @linxin666/dsh-client-ui-preset-center/client/PresetPanel
- */
-
+/** The Workshop card owns catalog fetching; preset state comes from the host routes on every read. */
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { NS, type PresetCenterKey } from './locales.ts'
 import css from './preset-center.module.css'
 
-/** One catalog record the Workshop card fetched from `manifest/presets.json`. */
 export interface WorkshopPresetRecord {
-  /** Preset id (the directory name). */
   id: string
-  /** Display name (Chinese, matching the store convention). */
   name?: string
-  /** English display name. */
   nameEn?: string
-  /** Catalog author. */
   author?: string
-  /** Chinese description. */
   description?: string
-  /** English description. */
   descriptionEn?: string
-  /** Catalog version used for update notifications. */
   version?: string
-  /** Catalog tags. */
   tags?: string[]
-  /** Source repository the card links to. */
   repo?: string
-  /** Catalog ordering rank. */
   rank?: number
 }
 
-/** Marker key props of the Presets panel cell (the owner supplies nothing extra). */
 export interface WorkshopPanelKeyProps {
-  /** Marker field: key props are intentionally empty. */
   children?: never
 }
 
-/** Owner share the Workshop card passes to the Presets panel. */
 export interface WorkshopPanelOwnerProps {
-  /** Catalog records, already fetched by the store card. */
   items?: readonly WorkshopPresetRecord[]
-  /** Catalog fetch state. */
   catalogState?: 'loading' | 'ready' | 'error'
-  /** Whether the store's loopback asset gateway answered. */
   gateway?: boolean
-  /** Install-event counts by preset id. */
   installs?: Record<string, number>
-  /** Download one preset into the library through the store gateway. */
   install?: (id: string, force: boolean) => Promise<{ dest: string }>
-  /** Record a successful install with the market (returns the fresh count). */
   reportInstall?: (id: string) => Promise<number>
 }
 
-/** Props the renderer binds for the Presets panel. */
 export type PresetPanelProps =
   PropsLocale<typeof NS>
   & WorkshopPanelOwnerProps
@@ -81,7 +48,6 @@ interface CompositionProfile {
 export interface PresetStateRow {
   id: string
   installed: boolean
-  /** This plugin currently holds a registry declaration for the id. */
   enabled: boolean
   managed: boolean
   assetVersion?: string
@@ -174,14 +140,12 @@ export function compareVersions(a: string, b: string): number {
   return 0
 }
 
-/** Whether the catalog advertises a version newer than the installed one. */
 export function hasUpdate(record: WorkshopPresetRecord, row: PresetStateRow | undefined): boolean {
   if (row === undefined || !row.installed) return false
   if (record.version === undefined || row.assetVersion === undefined) return false
   return compareVersions(record.version, row.assetVersion) > 0
 }
 
-/** Render the Presets panel. */
 export function PresetPanel(props: PresetPanelProps): ReactNode {
   const { t } = props
   const [state, setState] = useState<StateResponse | null>(null)
@@ -239,7 +203,6 @@ export function PresetPanel(props: PresetPanelProps): ReactNode {
     }
   }
 
-  /** Declare one installed preset, asking for confirmation when it carries code. */
   const declareNow = async (record: WorkshopPresetRecord, confirm: boolean, success: PresetCenterKey): Promise<void> => {
     const res = await postJson('/api/preset-center/install', { id: record.id, confirm })
     if (res.data.ok === true) {
@@ -282,10 +245,9 @@ export function PresetPanel(props: PresetPanelProps): ReactNode {
       note(record.id, t('note.installFailed', { reason: messageOf(reason) }))
       return
     }
-    void props.reportInstall?.(record.id).catch(() => { /* non-fatal */ })
+    void props.reportInstall?.(record.id).catch(() => {  })
     refresh()
-    // A download lands inert; the declaration is what makes it live, and the
-    // confirmation gate is what protects that step.
+    // A download lands inert; only this declaration makes it executable.
     await declareNow(record, false, force ? 'note.updated' : 'note.enabled')
   })
 
@@ -306,10 +268,8 @@ export function PresetPanel(props: PresetPanelProps): ReactNode {
       refresh()
       return
     }
-    void props.reportInstall?.(record.id).catch(() => { /* non-fatal */ })
+    void props.reportInstall?.(record.id).catch(() => {  })
     if (wasEnabled) {
-      // Already consented before the update; re-declaring the replaced bytes
-      // must not silently lose the declaration the user asked for.
       await declareNow(record, true, 'note.updated')
       return
     }
@@ -413,9 +373,7 @@ export function PresetPanel(props: PresetPanelProps): ReactNode {
             const profile = row?.profile ?? EMPTY_PROFILE
             const updateAvailable = hasUpdate(record, row)
             const busyHere = busy === record.id
-            // A directory this plugin does not manage (hand-authored, or
-            // installed by another tool) blocks the download: installing over
-            // it would be a silent overwrite of someone else's files.
+            // Installing over an unmanaged directory would silently overwrite someone else's files.
             const blockedByLocal = row !== undefined && !row.managed && row.installed
             const installable = gateway && props.install !== undefined && !occupied.has(record.id) && !blockedByLocal
             const installs = props.installs?.[record.id] ?? 0

@@ -1,5 +1,3 @@
-/* Presets panel: catalog rows plus the install/enable state machine's
- * controls. Colors come from the official alias tokens so skins remap them. */
 .panel { display: flex; flex-direction: column; gap: 10px; }
 .search {
   width: 100%;
@@ -49,9 +47,6 @@
 .profileText { font-size: 11px; line-height: 1.5; color: var(--dsw-alias-label-tertiary); }
 .actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .actions > button { font-size: 12px; }
-/* Filled primary uses the shell's CTA token set (packages/AGENTS.md): the
- * brand-primary pair resolves to the same value on both sides in the current
- * official theme and renders an unreadable label. */
 .primary {
   color: var(--dsw-alias-label-primary-foreground);
   background: var(--dsw-alias-button-primary-fill);

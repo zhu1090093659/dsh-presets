@@ -1,11 +1,5 @@
 /** @vitest-environment jsdom */
 
-/**
- * Presets panel contract: catalog rows join the host state by id, install
- * downloads and then declares, executable content is gated behind the
- * confirmation modal, and the gateway-unavailable path degrades to a note.
- * The host routes themselves are covered by tests/routes.spec.ts.
- */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
@@ -36,15 +30,10 @@ const PROFILE = { plugins: ['@deepseek-ai/dsh-persona'], relativeNames: [], inli
 
 const RECORD = { id: 'demo', name: '演示预设', nameEn: 'Demo preset', author: 'tester', version: '1.1.0', description: '一句话说明。', rank: 1 }
 
-/** One library row the host state route would answer for an installed preset. */
 function libraryRow(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return { id: 'demo', installed: true, enabled: false, managed: true, integrity: 'valid', dir: '/tmp/demo', profile: PROFILE, ...overrides }
 }
 
-/**
- * How many rendered nodes carry one piece of panel copy: a value assertion in
- * place of a presence check, so a duplicated badge is visible to the test.
- */
 function shownTimes(text: string | RegExp): number {
   return screen.queryAllByText(text).length
 }

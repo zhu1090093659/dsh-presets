@@ -1,19 +1,5 @@
 #!/usr/bin/env node
-/**
- * Validate the community preset catalog: the publishing source for the
- * Presets category of the dsh-market.com Workshop store. `presets/<id>/` is
- * the asset — `preset.yml` carries the display text, `agent.cordis.yml` the
- * composition the host registers — and `presets/catalog.json` is the market
- * metadata (author, version, tags, English copy, rank).
- *
- * The same invariants are enforced by the dsh-web market build when it reads
- * the pinned submodule; running them here as well is what lets a contributor
- * catch a broken submission before the pin moves.
- *
- * Usage:
- *   node scripts/preset-catalog            # validate
- *   node scripts/preset-catalog --check    # same; exits 1 on failure (CI)
- */
+/** Mirrors the market build's catalog invariants so broken submissions fail before the pin moves. */
 'use strict'
 
 const fs = require('node:fs')
@@ -23,23 +9,12 @@ const ROOT = path.resolve(__dirname, '..')
 const PRESETS_DIR = path.join(ROOT, 'presets')
 const CATALOG_FILE = path.join(PRESETS_DIR, 'catalog.json')
 
-/** Preset ids the harness ships; a community preset may never claim one. */
 const RESERVED_IDS = ['minimal', 'ptc', 'standard', 'cordis']
-/** Official preset directory rule (mirrors the registry's own preset id rule). */
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/
-/** Stable category ids rendered as filter pills on the market surfaces. */
 const CATEGORIES = ['roleplay']
-/** Every catalog entry must credit an author and a version (the Workshop
- * update reminder compares the installed version against this one). */
 const REQUIRED = ['id', 'author', 'version']
-/** Directories that are never catalog entries. */
 const NON_ENTRY_DIRS = new Set(['_template'])
 
-/**
- * Read the display scalars of a preset.yml. This is deliberately a shallow
- * scalar reader, not a YAML parser: a published preset keeps its display text
- * on single-line scalars, which is exactly what this checks.
- */
 function parsePresetYml(text) {
   const out = {}
   for (const raw of text.split(/\r?\n/)) {
@@ -60,12 +35,6 @@ function parsePresetYml(text) {
   return out
 }
 
-/**
- * Validate the parsed catalog against the preset directories on disk.
- * @param raw - the parsed presets/catalog.json value.
- * @param presetsDir - the directory holding `<id>/` and `_template/`.
- * @throws when the catalog or a preset directory violates the publishing contract.
- */
 function validateCatalog(raw, presetsDir) {
   if (!Array.isArray(raw)) throw new Error('preset catalog must be an array')
   const seen = new Set()
@@ -116,8 +85,6 @@ function validateCatalog(raw, presetsDir) {
     entries.push(entry.id)
   }
 
-  // A preset directory that no catalog entry names would ship bytes the
-  // market never lists; the reverse is caught above.
   for (const name of fs.readdirSync(presetsDir)) {
     if (NON_ENTRY_DIRS.has(name)) continue
     const full = path.join(presetsDir, name)

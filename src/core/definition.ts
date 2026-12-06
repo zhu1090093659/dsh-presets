@@ -1,14 +1,4 @@
-/**
- * The declaration an installed preset makes to the agent-preset registry: its
- * identity and display text from `preset.yml`, its child plugin rows from
- * `agent.cordis.yml`, both read from the bytes the market installed.
- *
- * This is the one place the plugin turns a downloaded directory into a
- * registry definition, so it also owns the fail-closed rule: an unreadable or
- * unsupported composition raises instead of declaring a partial preset.
- * @module @linxin666/dsh-client-ui-preset-center/core/definition
- */
-
+/** Unreadable or unsupported compositions raise instead of declaring a partial preset. */
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -17,13 +7,9 @@ import type { PresetDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
 import { COMPOSITION_FILE, METADATA_FILE } from './paths.ts'
 import { CompositionError, readCordisYaml } from './yaml.ts'
 
-/** The display text `preset.yml` contributes to a declaration. */
 export interface PresetMetadata {
-  /** Display name the roster shows. */
   name?: string
-  /** One sentence on what the preset is for. */
   description?: string
-  /** Roster ordering rank. */
   order?: number
 }
 

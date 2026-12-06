@@ -1,25 +1,4 @@
-/**
- * Test-environment glue shared by the family's vitest setups.
- *
- * Browser-module loader: the @deepseek-ai client half bundles are closure
- * factories registered through window.__ModuleLoader__ (the GUI's module
- * system). Under vitest there is no real loader, so this setup provides a
- * minimal one: factory(require) executes with a require backed by Node's
- * resolver (Node >=22.12 can require ESM). The module's exports are the
- * factory's return value (the closure's own module.exports).
- *
- * Storage global: Node 25 defines `localStorage` on the global object, and
- * without a usable `--localstorage-file` its getter returns an empty object —
- * `getItem`, `setItem` and `clear` are all missing, and Node warns about the
- * path. Vitest's jsdom environment fills in globals only where the name is
- * still free, and under vitest `window` is `globalThis`, so that stub survives
- * and every spec which touches storage exercises the degraded path instead of
- * the code under test: on Node 25 a package measures lower coverage than the
- * same tree does on Node 22, and specs that pass on Node 22 fail.
- *
- * A DOM environment therefore gets a usable Storage, and a run without a DOM
- * has the stub removed, which is what Node 22 leaves behind.
- */
+/** Minimal module loader for SDK closure bundles, which expect the browser shell's window.__ModuleLoader__. */
 import { createRequire } from 'node:module'
 
 interface LoaderEntry {
@@ -27,6 +6,7 @@ interface LoaderEntry {
   factory: (require: (spec: string) => unknown) => unknown
 }
 
+/** Node 25 exposes a broken localStorage stub; DOM runs need a Storage and Node runs need it removed. */
 const nodeRequire = createRequire(import.meta.url)
 const modules = new Map<string, { exports: unknown }>()
 
@@ -56,7 +36,6 @@ if (typeof window !== 'undefined') {
   })
 }
 
-/** The Storage a DOM environment would have provided. */
 class MemoryStorage implements Pick<Storage, 'length' | 'clear' | 'getItem' | 'key' | 'removeItem' | 'setItem'> {
   private readonly entries = new Map<string, string>()
 

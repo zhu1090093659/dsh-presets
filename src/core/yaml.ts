@@ -1,22 +1,4 @@
-/**
- * The composition reader: just enough YAML to turn a cordis entry list (or the
- * flat display map of `preset.yml`) into the values the preset registry takes.
- *
- * The harness parses composition files with its own YAML loader and preserves
- * `!!js` expressions as data (`{ __jsExpr }`); this reader reproduces that
- * contract for the one file shape a preset ships. No YAML package is
- * resolvable from this package (the market build reads `preset.yml` with a
- * line reader for the same reason), so the subset is owned here and fenced by
- * tests over the whole shipped catalog.
- *
- * Fail-closed: a construct outside the subset (anchors, aliases, flow
- * collections, extra tags, multiple documents, tabs) raises
- * {@link CompositionError} instead of being guessed at, so an unreadable
- * composition is refused rather than half-declared.
- * @module @linxin666/dsh-client-ui-preset-center/core/yaml
- */
-
-/** A construct outside the supported subset, or malformed YAML. */
+/** Fail closed: YAML outside the supported subset raises instead of being guessed at. */
 export class CompositionError extends Error {
   constructor(message: string) {
     super(message)
@@ -24,13 +6,11 @@ export class CompositionError extends Error {
   }
 }
 
-/** A Loader `!!js` expression preserved as data instead of executed. */
 export interface JsExpression {
   __jsExpr: string
 }
 
 interface Cursor {
-  /** Mutable line copy: sequence items rewrites their own line in place. */
   readonly lines: string[]
   index: number
 }
@@ -39,17 +19,11 @@ const BLANK_OR_COMMENT_RE = /^[ \t]*(?:#.*)?$/
 const INTEGER_RE = /^[+-]?\d+$/
 const FLOAT_RE = /^[+-]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?$/
 
-/** The indentation width of one line (its leading spaces). */
 function indentOf(line: string): number {
   const match = /^ */.exec(line)
   return match === null ? 0 : match[0].length
 }
 
-/**
- * The indentation of one structurally significant line.
- * A tab in that indentation is forbidden by YAML; block-scalar content is
- * verbatim and is never measured here.
- */
 function significantIndent(line: string, lineNumber: number): number {
   const leading = /^[ \t]*/.exec(line)?.[0] ?? ''
   if (leading.includes('\t')) {

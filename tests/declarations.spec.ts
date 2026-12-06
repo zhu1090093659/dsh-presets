@@ -1,8 +1,3 @@
-/**
- * Preset declaration contract: the disposer bookkeeping that turns a registry
- * registration into the plugin's own "enabled" state, and its refusals.
- */
-
 import { describe, expect, it } from 'vitest'
 import type { PresetDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
 import { DeclarationError, PresetDeclarations, type PresetRegistry } from '../src/host/declarations.ts'
@@ -13,7 +8,6 @@ interface FakePreset {
   broken?: string
 }
 
-/** A map-backed registry stand-in that reports activation failures like the real one. */
 function fakeRegistry(): PresetRegistry & { presets: Map<string, FakePreset>; brokenIds: Set<string>; unregisters: number } {
   const presets = new Map<string, FakePreset>()
   const brokenIds = new Set<string>()

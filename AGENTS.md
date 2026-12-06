@@ -33,3 +33,21 @@ pnpm preset:check   # scripts/preset-catalog.cjs --check
 
 Decision records live in [.agents/notes](.agents/notes/README.md). Read it before
 changing how presets are reviewed or merged.
+
+## Comments
+
+- Default to no comment. Keep one only when it explains a non-obvious reason,
+  invariant, compatibility or security boundary, or tool-required directive that
+  the code and types cannot express.
+- Delete comments that restate names or control flow, label sections or tests,
+  narrate history, duplicate documentation, preserve commented-out code, or
+  instruct agents about workflow. Update every retained comment to current
+  behavior in the present tense and keep it beside the code it constrains.
+- Preserve shebangs, license notices, generated-file headers, TypeScript, lint,
+  coverage, i18n and test directives, and other markers consumed by tooling.
+  Given/When/Then markers are test-structure directives and stay even though this
+  repository has no test-standards gate. Never hand-edit generated or vendored
+  comments; change the owning source and regenerate.
+- Public API JSDoc is optional: retain only contract information not recoverable
+  from the signature, types or nearby tests. A TODO needs a concrete owner or
+  trigger and is removed once resolved.
