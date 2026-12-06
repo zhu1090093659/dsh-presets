@@ -1,8 +1,3 @@
-/**
- * Preset library contract: one inert install directory, the declaration-
- * derived enablement, provenance integrity, and the removal refusals.
- */
-
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -22,7 +17,6 @@ let home: string
 
 const NONE: ReadonlySet<string> = new Set()
 
-/** Write one workshop-installed preset (composition + provenance) into the library. */
 function writeLibraryPreset(id: string, files: Record<string, string> = {}): string {
   const dir = join(home, LIBRARY_DIR, id)
   mkdirSync(dir, { recursive: true })

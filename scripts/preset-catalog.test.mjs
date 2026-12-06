@@ -1,8 +1,3 @@
-/**
- * preset-catalog script contract: catalog validation rejects malformed
- * submissions and the CLI gate stays green against the committed catalog —
- * the publishing source the dsh-web market build reads.
- */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -12,7 +7,6 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { validateCatalog } from './preset-catalog.cjs'
 
-/** Build a preset directory tree: one good preset plus the template. */
 function fixture() {
   const dir = mkdtempSync(join(tmpdir(), 'preset-catalog-'))
   for (const [id, name] of [['_template', 'Template'], ['roleplay-a', 'A']]) {

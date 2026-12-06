@@ -1,9 +1,3 @@
-/**
- * Preset declaration contract: the identity and display text read from
- * `preset.yml`, the child rows read from `agent.cordis.yml`, and the
- * fail-closed refusals that keep an unreadable preset undeclared.
- */
-
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

@@ -1,11 +1,4 @@
-/**
- * Browser half of the preset center: registers the dictionaries and
- * contributes the Presets panel into the child slot the Workshop card
- * declares. Nothing here fetches the catalog — the store card owns that — and
- * every mutation goes through the host's loopback gateway.
- * @module @linxin666/dsh-client-ui-preset-center/client
- */
-
+/** The Workshop card owns catalog fetching; every mutation goes through the loopback gateway. */
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
@@ -18,17 +11,10 @@ export { NS } from './locales.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
-    /** Preset panel copy. */
     'dsh-web-ui-preset-center': PresetCenterKey
   }
 
   interface SlotMap {
-    /**
-     * The child slot the Workshop card declares for asset-kind panels; this
-     * plugin contributes the `preset` cell. Shape mirrors the store card's
-     * declaration (both sides declare it identically, the same way the family
-     * plugin cards share `web-ui.plugin.item`).
-     */
     'dsh-workshop.panel': {
       kind: 'keyed'
       scope: 'root'
@@ -40,7 +26,6 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 
 export const inject = ['slots', 'locale']
 
-/** Register the dictionaries and the Presets panel cell. */
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => {
     try {

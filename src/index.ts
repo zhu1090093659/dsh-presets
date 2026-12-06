@@ -1,16 +1,4 @@
-/**
- * Host half of the preset center: mounts the loopback-only preset-library
- * gateway (see `routes.ts`) that the Workshop's Presets panel drives, and owns
- * the registry declarations that make an installed preset live.
- *
- * The library itself is plain filesystem state under `$DSH_HOME` (see
- * `core/library.ts`) and the declarations are process state, so a preset
- * disabled by another process or deleted by hand is reported from disk on the
- * next read. Nothing is declared on plugin load: a downloaded composition is
- * code, and only an explicit confirmation from the panel declares it.
- * @module @linxin666/dsh-client-ui-preset-center
- */
-
+/** Nothing is declared on plugin load: a downloaded composition runs only after explicit confirmation. */
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-host-webserver'
 import type { AgentPresetRegistry } from '@deepseek-ai/dsh-agent-preset-registry'
@@ -18,13 +6,10 @@ import { mountOnce } from './mount-once.ts'
 import { PresetDeclarations } from './host/declarations.ts'
 import { makePresetCenterRoutes } from './routes.ts'
 
-/** Stable cordis plugin name (matches the cordis.patch.yml insert id). */
 export const name = 'ui-preset-center'
 
-/** The gateway requires the host webserver; the registry is read opportunistically. */
 export const inject = ['webServer']
 
-/** Mount the preset-center gateway (once per process). */
 export const apply = mountOnce('@linxin666/dsh-client-ui-preset-center', applyImpl)
 
 function applyImpl(ctx: Context): void {

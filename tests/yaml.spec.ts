@@ -1,9 +1,3 @@
-/**
- * Composition reader contract over the preset subset of YAML: block maps and
- * sequences, scalar styles, the `!!js` encoding the registry expects, the
- * shipped catalog parsed byte for byte, and the fail-closed refusals.
- */
-
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,7 +6,6 @@ import { CompositionError, readCordisYaml } from '../src/core/yaml.ts'
 
 const PRESETS_DIR = fileURLToPath(new URL('../presets/', import.meta.url))
 
-/** The catalog directories that ship a composition (the template included). */
 function catalogIds(): string[] {
   return readdirSync(PRESETS_DIR, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -20,11 +13,6 @@ function catalogIds(): string[] {
     .sort()
 }
 
-/**
- * Read the literal block that follows one `key: |` header straight from the
- * source, without the reader under test: the independent expectation the
- * shipped personas are compared against.
- */
 function literalBlockFromSource(source: string, header: string): string {
   const lines = source.split('\n')
   const start = lines.findIndex((line) => line.trim() === header)

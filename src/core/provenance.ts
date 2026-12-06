@@ -1,53 +1,28 @@
-/**
- * Market provenance for one installed preset: the record the market installer
- * writes at install time (market origin, asset version, per-file sha256).
- *
- * It is what lets the panel tell a workshop-managed preset apart from a
- * hand-authored directory, and a pristine copy apart from one edited after
- * install. Fail-closed: unreadable or wrongly-shaped provenance is `missing`,
- * never trusted.
- * @module @linxin666/dsh-client-ui-preset-center/core/provenance
- */
-
+/** Unreadable or malformed provenance is treated as missing, never trusted. */
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { PROVENANCE_FILENAME } from './paths.ts'
 
-/** Market origin the provenance must pin (mirrors MARKET_ORIGIN in the market package). */
 export const MARKET_ORIGIN = 'https://dsh-market.com'
 
-/** The provenance record as the market installer writes it. */
 export interface PresetProvenance {
-  /** Format version; only 1 is understood. */
   version: number
-  /** Market origin the bytes came from. */
   source: string
-  /** Asset id the record belongs to. */
   id: string
-  /** Install timestamp (ISO string). */
   installedAt: string
-  /** Market manifest version at install time, when the manifest carried one. */
   assetVersion?: string
-  /** Relative path -> lowercase hex sha256. */
   files: Record<string, string>
 }
 
-/** Integrity of a preset directory against its own provenance record. */
 export type ProvenanceState = 'valid' | 'modified' | 'missing'
 
-/** One directory's provenance verdict. */
 export interface ProvenanceReport {
-  /** Whether a well-formed record for this id exists. */
   state: ProvenanceState
-  /** The record, when it parsed and matched the id. */
   provenance: PresetProvenance | null
-  /** Recorded files whose bytes no longer match. */
   mismatches: string[]
-  /** Recorded files that are absent. */
   missing: string[]
-  /** Files on disk that the record does not list. */
   extra: string[]
 }
 
@@ -59,7 +34,6 @@ function sha256Hex(abs: string): string | null {
   }
 }
 
-/** Every regular file under `dir`, as sorted relative POSIX paths. */
 export function listFiles(dir: string, base = ''): string[] {
   const out: string[] = []
   let entries
@@ -77,7 +51,6 @@ export function listFiles(dir: string, base = ''): string[] {
   return out
 }
 
-/** Read one preset directory's provenance record; null when absent or malformed. */
 export function readProvenance(dir: string, id: string): PresetProvenance | null {
   let raw: unknown
   try {
@@ -102,7 +75,6 @@ export function readProvenance(dir: string, id: string): PresetProvenance | null
   return { version: 1, source: MARKET_ORIGIN, id, installedAt, ...(assetVersion === undefined ? {} : { assetVersion }), files: hashes }
 }
 
-/** Verify one directory's bytes against its own provenance record. */
 export function verifyProvenance(dir: string, id: string): ProvenanceReport {
   const provenance = readProvenance(dir, id)
   if (provenance === null) return { state: 'missing', provenance: null, mismatches: [], missing: [], extra: [] }
@@ -118,7 +90,6 @@ export function verifyProvenance(dir: string, id: string): ProvenanceReport {
   return { state, provenance, mismatches, missing, extra }
 }
 
-/** Whether `dir` is a directory that exists. */
 export function isDirectory(dir: string): boolean {
   try {
     return statSync(dir).isDirectory()

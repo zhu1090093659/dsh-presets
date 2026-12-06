@@ -1,26 +1,4 @@
-/**
- * Preset-center host HTTP routes — the loopback-only library gateway the
- * Workshop's Presets panel calls. Endpoints (all under /api/preset-center):
- *  - GET  /api/preset-center/state             library state + declarations
- *  - GET  /api/preset-center/composition?id=   one preset's composition text
- *  - POST /api/preset-center/install           { id, confirm? } declare it live
- *  - POST /api/preset-center/disable           { id } drop the declaration
- *  - POST /api/preset-center/uninstall         { id } undeclare and delete it
- *
- * Install is the consent boundary: the harness no longer discovers presets on
- * disk, so a declaration is what makes the composition load inside the host
- * process. The panel therefore shows the composition profile and requires an
- * explicit confirmation before anything executable is declared.
- *
- * The route layer is the only place that reads the roster, so it owns the two
- * policies the library cannot express: a preset whose id another declaration
- * already supplies is refused (the registry rejects a duplicate, which would
- * otherwise look like a successful install), and the preset the registry's
- * default names is never disabled or uninstalled (a default naming a missing
- * preset fails every new session).
- * @module @linxin666/dsh-client-ui-preset-center/routes
- */
-
+/** Install is the consent boundary; the route layer also owns duplicate-id and default-preset refusals. */
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -46,18 +24,12 @@ import {
 
 export const PRESET_CENTER_API_PREFIX = '/api/preset-center'
 
-/** Composition viewer size cap (bytes). */
 export const COMPOSITION_MAX_BYTES = 256 * 1024
 
-/** Dependencies of the route family (all injectable for tests). */
 export interface PresetCenterRouteDeps {
-  /** Plugin context; used only to resolve the registry service. */
   ctx?: Context
-  /** DSH home root (defaults to the live $DSH_HOME resolution). */
   dshHome?: string
-  /** Registry accessor (test seam); defaults to `ctx.get('agentPresets')`. */
   registry?: () => PresetRegistry | undefined
-  /** Live declarations (test seam); defaults to a fresh set over `registry`. */
   declarations?: PresetDeclarations
 }
 
@@ -92,12 +64,10 @@ function sendError(res: ServerResponse, err: RouteError, message?: string): void
   send(res, err.status, { ok: false, error: err.error, ...(message === undefined && err.message === undefined ? {} : { message: message ?? err.message }) })
 }
 
-/** One state row enriched with the composition profile. */
 function rowPayload(home: string, row: PresetStateRow): PresetStateRow & { profile: CompositionProfile } {
   return { ...row, profile: profilePresetDir(row.dir) }
 }
 
-/** Build the preset-center routes. */
 export function makePresetCenterRoutes(deps: PresetCenterRouteDeps = {}): WebRoute[] {
   const home = deps.dshHome ?? dshHome()
   const registryOf = deps.registry ?? (() => deps.ctx?.get('agentPresets') as AgentPresetRegistry | undefined)

@@ -1,9 +1,3 @@
-/**
- * Preset-center gateway contract over a real loopback server: the library
- * state read, the declaration confirmation gate, the reserved-id and
- * default-preset refusals, and the broken-declaration rollback.
- */
-
 import { createHash } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -23,7 +17,6 @@ let port: number
 let registry: FakeRegistry
 
 interface FakeRegistry extends Omit<PresetRegistry, 'defaultId'> {
-  /** The test edits this between requests to model the registry policy. */
   defaultId: string
   presets: Map<string, { id: string; name?: string; broken?: string }>
   brokenIds: Set<string>
@@ -31,7 +24,6 @@ interface FakeRegistry extends Omit<PresetRegistry, 'defaultId'> {
   listFails: boolean
 }
 
-/** A map-backed registry stand-in; `brokenIds` makes a declared preset report an activation failure. */
 function fakeRegistry(): FakeRegistry {
   const presets = new Map<string, { id: string; name?: string; broken?: string }>()
   const state = {
