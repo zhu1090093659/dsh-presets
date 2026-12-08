@@ -49,4 +49,19 @@ describe('preset composition safety properties (P0 path escape & confirmation by
       expect(needsConfirmation(profile)).toBe(true)
     }
   })
+
+  it('does not misclassify JSON-like brace text inside block scalar prompts as local code execution', () => {
+    const yaml = [
+      '- name: "@deepseek-ai/dsh-agent"',
+      '  config:',
+      '    prompt: |',
+      '      Return JSON like { name: "./foo.txt" } to the caller.',
+      '',
+    ].join('\n')
+    const profile = profileComposition(yaml, [])
+    expect(profile.rows).toBe(1)
+    expect(profile.relativeNames).toEqual([])
+    expect(profile.codeExecution).toBe('none')
+    expect(needsConfirmation(profile)).toBe(false)
+  })
 })

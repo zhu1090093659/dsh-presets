@@ -76,16 +76,17 @@ export function profileComposition(text: string, codeFiles: readonly string[]): 
       parsedOk = false
     }
   }
-  for (const rawLine of text.split(/\r?\n/)) {
-    if (parsedOk && !rawLine.includes('{')) continue
-    const line = rawLine.replace(/\s+#.*$/, '')
-    const flowMatches = line.matchAll(/\bname\s*:\s*("(?:\\.|[^"])*"|'(?:''|[^'])*'|[^,}\]]+)/g)
-    for (const match of flowMatches) {
-      rows += 1
-      const name = unquote(match[1] ?? '')
-      if (name === '' || name === 'cordis:group') continue
-      if (isLocalOrUrlSpecifier(name)) relativeNames.push(name)
-      else plugins.push(name)
+  if (!parsedOk) {
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.replace(/\s+#.*$/, '')
+      const flowMatches = line.matchAll(/\bname\s*:\s*("(?:\\.|[^"])*"|'(?:''|[^'])*'|[^,}\]]+)/g)
+      for (const match of flowMatches) {
+        rows += 1
+        const name = unquote(match[1] ?? '')
+        if (name === '' || name === 'cordis:group') continue
+        if (isLocalOrUrlSpecifier(name)) relativeNames.push(name)
+        else plugins.push(name)
+      }
     }
   }
   const localCode = codeFiles.filter((rel) => CODE_FILE_RE.test(rel))
