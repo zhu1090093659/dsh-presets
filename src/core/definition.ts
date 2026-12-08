@@ -1,6 +1,6 @@
 /** Unreadable or unsupported compositions raise instead of declaring a partial preset. */
-import { readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { readFileSync, realpathSync } from 'node:fs'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { PresetDefinition } from '@deepseek-ai/dsh-agent-preset-registry'
 
@@ -70,14 +70,43 @@ function asRow(value: unknown, at: string): CompositionRow {
  * mounts a declaration under the DECLARING plugin's base URL, so a preset that
  * ships its own code files would otherwise resolve them against this package.
  */
+function resolveContainedModule(baseDir: string, specifier: string, label: string): string {
+  const root = resolve(baseDir)
+  const target = resolve(root, specifier)
+  const rel = relative(root, target)
+  if (rel === '' || rel === '..' || rel.startsWith('..' + sep) || isAbsolute(rel)) {
+    throw new CompositionError(`${label} module path "${specifier}" escapes the preset directory`)
+  }
+  try {
+    const realRoot = realpathSync(root)
+    const realTarget = realpathSync(target)
+    const realRel = relative(realRoot, realTarget)
+    if (realRel === '' || realRel === '..' || realRel.startsWith('..' + sep) || isAbsolute(realRel)) {
+      throw new CompositionError(`${label} module path "${specifier}" resolves outside the preset directory`)
+    }
+  } catch (err) {
+    if (err instanceof CompositionError) throw err
+  }
+  return target
+}
+
+function isDisallowedExternalModule(name: string): boolean {
+  return /^(?:file|data|http|https|node):/i.test(name) && !name.startsWith('node:')
+    || isAbsolute(name)
+    || /^[a-zA-Z]:[\\/]/.test(name)
+}
+
 function absolutizeRows(rows: readonly CompositionRow[], baseDir: string, at = 'row'): CompositionRow[] {
   return rows.map((row, index) => {
     const label = `${at} ${String(index + 1)}`
     const checked = asRow(row, label)
     const name = checked.name ?? ''
     const out: CompositionRow = { ...checked }
-    if (name.startsWith('./') || name.startsWith('../')) {
-      out.name = pathToFileURL(resolve(baseDir, name)).href
+    if (isDisallowedExternalModule(name)) {
+      throw new CompositionError(`${label} module specifier "${name}" is not allowed inside a preset composition`)
+    }
+    if (name.startsWith('./') || name.startsWith('../') || name === '.' || name === '..' || name.startsWith('.\\') || name.startsWith('..\\')) {
+      out.name = pathToFileURL(resolveContainedModule(baseDir, name, label)).href
     }
     if (checked.group === true) {
       if (!Array.isArray(checked.config)) {
