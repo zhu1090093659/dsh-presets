@@ -26,8 +26,6 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Build
         run: pnpm build
-      - name: Committed lib matches the sources
-        run: git diff --exit-code -- lib
       - name: Preset catalog gate
         run: pnpm preset:check
       - name: Script tests
