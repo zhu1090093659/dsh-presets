@@ -267,6 +267,9 @@ function parseSequence(cursor: Cursor, indent: number): unknown[] {
       items.push(nestedIndent <= indent ? null : parseNode(cursor, indent + 1))
       continue
     }
+    if ((content.startsWith('{') && content !== '{}') || (content.startsWith('[') && content !== '[]')) {
+      throw new CompositionError(`line ${String(cursor.index + 1)}: flow collections are not supported in cordis YAML`)
+    }
     const contentIndent = indent + 1 + (rest.length - content.length)
     if (matchKeyEntry(content) !== undefined) {
       cursor.lines[cursor.index] = ' '.repeat(contentIndent) + content

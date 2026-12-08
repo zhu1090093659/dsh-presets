@@ -47,6 +47,7 @@ const ERRORS: Record<string, RouteError> = {
   'not-installed': { status: 404, error: 'not-installed' },
   'not-enabled': { status: 404, error: 'not-enabled' },
   'not-managed': { status: 409, error: 'not-managed' },
+  'modified': { status: 409, error: 'modified', message: 'preset files were modified after installation' },
   'shadowed': { status: 409, error: 'shadowed' },
   'confirmation-required': { status: 409, error: 'confirmation-required' },
   'broken': { status: 409, error: 'broken' },
@@ -161,6 +162,10 @@ export function makePresetCenterRoutes(deps: PresetCenterRouteDeps = {}): WebRou
     }
     if (!state.managed) {
       sendError(res, ERRORS['not-managed'])
+      return
+    }
+    if (state.integrity === 'modified') {
+      sendError(res, ERRORS['modified'])
       return
     }
     if (state.enabled) {

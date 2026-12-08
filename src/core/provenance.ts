@@ -67,6 +67,12 @@ export function readProvenance(dir: string, id: string): PresetProvenance | null
   if (typeof files !== 'object' || files === null) return null
   const hashes: Record<string, string> = {}
   for (const [rel, hash] of Object.entries(files as Record<string, unknown>)) {
+    if (
+      rel === ''
+      || rel.startsWith('/')
+      || rel.includes('\\')
+      || rel.split('/').some((seg) => seg === '' || seg === '.' || seg === '..')
+    ) return null
     if (typeof hash !== 'string' || !/^[0-9a-f]{64}$/.test(hash)) return null
     hashes[rel] = hash
   }
@@ -86,7 +92,7 @@ export function verifyProvenance(dir: string, id: string): ProvenanceReport {
     else if (actual !== expected) mismatches.push(rel)
   }
   const extra = listFiles(dir).filter((rel) => rel !== PROVENANCE_FILENAME && provenance.files[rel] === undefined)
-  const state: ProvenanceState = mismatches.length === 0 && missing.length === 0 ? 'valid' : 'modified'
+  const state: ProvenanceState = mismatches.length === 0 && missing.length === 0 && extra.length === 0 ? 'valid' : 'modified'
   return { state, provenance, mismatches, missing, extra }
 }
 

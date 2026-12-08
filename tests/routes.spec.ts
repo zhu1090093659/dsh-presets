@@ -53,10 +53,14 @@ function fakeRegistry(): FakeRegistry {
 }
 
 /** Write one workshop-installed preset into the library. */
-function writeLibraryPreset(id: string, composition = '- id: persona\n  name: "@deepseek-ai/dsh-persona"\n'): void {
+function writeLibraryPreset(
+  id: string,
+  composition = '- id: persona\n  name: "@deepseek-ai/dsh-persona"\n',
+  extraFiles: Record<string, string> = {},
+): void {
   const dir = join(home, LIBRARY_DIR, id)
   mkdirSync(dir, { recursive: true })
-  const files: Record<string, string> = { 'agent.cordis.yml': composition, 'preset.yml': 'name: ' + id + '\n' }
+  const files: Record<string, string> = { 'agent.cordis.yml': composition, 'preset.yml': 'name: ' + id + '\n', ...extraFiles }
   const hashes: Record<string, string> = {}
   for (const [rel, text] of Object.entries(files)) {
     writeFileSync(join(dir, rel), text)
@@ -128,8 +132,7 @@ describe('preset-center routes', () => {
     // Given a downloaded preset that ships a local module, When the operator
     // declares it without a confirmation, Then nothing is registered until
     // the explicit confirmation arrives.
-    writeLibraryPreset('demo', '- id: hook\n  name: ./hook.mjs\n')
-    writeFileSync(join(home, LIBRARY_DIR, 'demo', 'hook.mjs'), 'export const x = 1\n')
+    writeLibraryPreset('demo', '- id: hook\n  name: ./hook.mjs\n', { 'hook.mjs': 'export const x = 1\n' })
 
     const refused = await post('/api/preset-center/install', { id: 'demo' })
     expect(refused.status).toBe(409)
@@ -140,6 +143,18 @@ describe('preset-center routes', () => {
     expect(allowed.status).toBe(200)
     expect((allowed.body.state as { enabled: boolean }).enabled).toBe(true)
     expect(registry.presets.get('demo')).toEqual({ id: 'demo', name: 'demo' })
+  })
+
+  it('operator is refused when installing a preset whose files were modified after download', async () => {
+    // Given a workshop preset with an unrecorded extra file planted after installation
+    writeLibraryPreset('tampered', '- id: hook\n  name: ./hook.mjs\n')
+    writeFileSync(join(home, LIBRARY_DIR, 'tampered', 'hook.mjs'), 'export const x = 1\n')
+    // When the operator attempts to install it
+    const refused = await post('/api/preset-center/install', { id: 'tampered', confirm: true })
+    // Then install is rejected with 409 modified and nothing is registered
+    expect(refused.status).toBe(409)
+    expect(refused.body.error).toBe('modified')
+    expect(registry.presets.size).toBe(0)
   })
 
   it('operator declares a clean preset and uninstalls it again', async () => {
