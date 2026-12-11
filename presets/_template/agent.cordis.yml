@@ -6,10 +6,10 @@
 # one it publishes into the root realm, where it is process-global and the
 # second preset publishing the same name collides with the first.
 #
-# Execution environments & host sandbox note (DSH 0.2.3-alpha.4+):
+# Execution hosts & host sandbox note (DSH 0.3.0-alpha.1+):
 # The persistent shell and dsh-tool-str-replace-editor below run locally only.
-# If your preset needs the host file sandbox and remote execution environments
-# (`environment: 'bound'`), replace those groups with top-level rows for
+# If your preset needs the host file sandbox and remote execution hosts
+# (`host: 'bound'`), replace those groups with top-level rows for
 # `@deepseek-ai/dsh-tool-fs` (plus `@deepseek-ai/dsh-tool-fs-search` if needed)
 # and `@deepseek-ai/dsh-tool-bash` / `@deepseek-ai/dsh-tool-pwsh` (note:
 # `@deepseek-ai/dsh-tool-bash` supports remote execution, while persistent
