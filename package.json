@@ -1,7 +1,7 @@
 {
   "name": "@linxin666/dsh-client-ui-preset-center",
   "description": "Community agent-preset manager: the Workshop's Presets panel and the host library that installs, declares, disables and uninstalls presets downloaded from dsh-market.com, keeping a downloaded composition inert until the plugin declares it to the agent-preset registry.",
-  "version": "0.4.25",
+  "version": "0.4.26",
   "publishConfig": {
     "access": "public"
   },
@@ -18,7 +18,7 @@
   },
   "dsh": {
     "engines": {
-      "dsh": ">=0.3.0-alpha.1"
+      "dsh": ">=0.3.0-rc.1"
     },
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -47,21 +47,21 @@
   },
   "license": "BSD-3-Clause",
   "peerDependencies": {
-    "@deepseek-ai/dsh": ">=0.3.0-alpha.1",
+    "@deepseek-ai/dsh": ">=0.3.0-rc.1",
     "react": "^19.3.1"
   },
   "dependencies": {
     "schemastery": "^3.18.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "~4.2.0-alpha.4",
-    "@deepseek-ai/dsh-agent-preset-registry": "^0.3.0-alpha.1",
-    "@deepseek-ai/dsh-client-connection": "^0.3.0-alpha.1",
-    "@deepseek-ai/dsh-client-locale": "^0.3.0-alpha.1",
-    "@deepseek-ai/dsh-client-ui-primitives": "^0.3.0-alpha.1",
-    "@deepseek-ai/dsh-client-ui-renderer": "^0.3.0-alpha.1",
-    "@deepseek-ai/dsh-client-ui-slots": "^0.3.0-alpha.1",
-    "@deepseek-ai/dsh-host-webserver": "^0.3.0-alpha.1",
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-agent-preset-registry": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-connection": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-locale": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-primitives": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-renderer": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-slots": "^0.3.0-rc.1",
+    "@deepseek-ai/dsh-host-webserver": "^0.3.0-rc.1",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^22.20.0",
