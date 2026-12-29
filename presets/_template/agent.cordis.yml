@@ -14,6 +14,9 @@
 # and `@deepseek-ai/dsh-tool-bash` / `@deepseek-ai/dsh-tool-pwsh` (note:
 # `@deepseek-ai/dsh-tool-bash` supports remote execution, while persistent
 # shells and `str_replace_editor` stay local-only).
+# Optional computer-use row (DSH 0.4.1-alpha.1+): add
+# `- id: tool-cua` with `name: '@deepseek-ai/dsh-tool-cua'` and
+# `config: { exposedTool: 'cua' }` if the host ships that package.
 
 - id: persona
   name: '@deepseek-ai/dsh-persona'
