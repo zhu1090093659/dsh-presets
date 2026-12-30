@@ -11,7 +11,7 @@ export interface PresetMetadata {
   name?: string
   description?: string
   order?: number
-  availability?: 'default' | 'legacy' | 'hidden'
+  availability?: 'legacy' | 'hidden'
 }
 
 function asRecord(value: unknown, what: string): Record<string, unknown> {
@@ -48,7 +48,9 @@ export function readPresetMetadata(text: string): PresetMetadata {
     if (availability !== 'default' && availability !== 'legacy' && availability !== 'hidden') {
       throw new CompositionError(`${METADATA_FILE}: availability must be one of "default", "legacy", or "hidden"`)
     }
-    metadata.availability = availability
+    if (availability !== 'default') {
+      metadata.availability = availability
+    }
   }
   return metadata
 }

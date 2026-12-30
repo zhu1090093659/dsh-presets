@@ -101,4 +101,19 @@ describe('preset definition', () => {
     writeFileSync(join(dir, 'partial', 'agent.cordis.yml'), '- id: persona\n  name: "@deepseek-ai/dsh-persona"\n')
     expect(() => readPresetDefinition('partial', join(dir, 'partial'))).toThrowError(/preset\.yml is unreadable/)
   })
+
+  it('operator omits default availability while keeping legacy, hidden, and validation', () => {
+    // Given preset metadata declaring default, legacy, hidden, or invalid availability
+    // When readPresetMetadata and presetDefinition process each value
+    const defaultMeta = readPresetMetadata('name: Default\navailability: default\n')
+    const defaultDef = presetDefinition('demo-default', '- id: persona\n  name: "@deepseek-ai/dsh-persona"\n', 'name: Default\navailability: default\n', '/tmp/demo')
+    const legacyMeta = readPresetMetadata('name: Legacy\navailability: legacy\n')
+    const hiddenMeta = readPresetMetadata('name: Hidden\navailability: hidden\n')
+    // Then default omits availability (matching 0.4.1-alpha.1 offered presets), legacy and hidden persist, and invalid values throw
+    expect(Object.hasOwn(defaultMeta, 'availability')).toBe(false)
+    expect(Object.hasOwn(defaultDef, 'availability')).toBe(false)
+    expect(legacyMeta.availability).toBe('legacy')
+    expect(hiddenMeta.availability).toBe('hidden')
+    expect(() => readPresetMetadata('name: Bad\navailability: experimental\n')).toThrowError(CompositionError)
+  })
 })
